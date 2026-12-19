@@ -31,6 +31,7 @@
 #else
 #include <unistd.h>
 #include <sys/statvfs.h>
+#include <dirent.h>
 #define MKDIR(p) mkdir(p, 0755)
 #define SEP "/"
 #define EXE_SUFFIX ""
@@ -55,6 +56,7 @@ static const char *T[][2] = {
     { "trascina qui gba_bios.bin", "drop gba_bios.bin here" },
     { "Scegli...", "Browse..." },
     { "Cambia...", "Change..." },
+    { "crea o scegli la cartella dove installare la collection", "create or pick the folder to install the collection in" },
     { "Copertine (facoltativo)", "Covers (optional)" },
     { "Scarica le copertine durante l'installazione (libretro, xlenore)", "Download the covers during installation (libretro, xlenore)" },
     { "Le mie immagini...", "My pictures..." },
@@ -384,6 +386,24 @@ static int find_cue(const char *dir, char *out, size_t n)
     l[strcspn(l, "\r\n")] = 0; if (!l[0]) return 0; snprintf(out, n, "%s", l); return 1;
 #endif
 }
+/* 0 = empty or not there, 1 = a collection installed there, 2 = other files (checked once a second) */
+static int folder_state(void)
+{
+    static Uint64 last; static int v; static char last_dest[1200];
+    if (SDL_GetTicks64() - last < 1000 && !strcmp(last_dest, dest)) return v;
+    last = SDL_GetTicks64(); snprintf(last_dest, sizeof last_dest, "%s", dest); v = 0;
+    char m[1400]; snprintf(m, sizeof m, "%s" SEP "_build" SEP "build_all.sh", dest);
+    if (file_exists(m)) return v = 1;
+#ifdef _WIN32
+    wchar_t w[1400]; char pat[1400]; snprintf(pat, sizeof pat, "%s" SEP "*", dest); MultiByteToWideChar(CP_UTF8, 0, pat, -1, w, 1400);
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(w, &fd);
+    if (h != INVALID_HANDLE_VALUE) { do { if (wcscmp(fd.cFileName, L".") && wcscmp(fd.cFileName, L"..")) { v = 2; break; } } while (FindNextFileW(h, &fd)); FindClose(h); }
+#else
+    DIR *d = opendir(dest); struct dirent *e;
+    if (d) { while ((e = readdir(d))) if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) { v = 2; break; } closedir(d); }
+#endif
+    return v;
+}
 static int existing_install(void) { char p[1400]; snprintf(p, sizeof p, "%s" SEP "_build" SEP "installed.ok", dest); return file_exists(p); }
 
 /* runs a command, feeding each output line to the progress protocol */
@@ -642,10 +662,10 @@ static int draw(void)
     if (covers_dir[0]) text_fit(small, x0 + 2, 580, fw, covers_dir, OKC); else text_fit(small, x0 + 2, 580, fw, "Le immagini nella cartella scelta vanno in artwork (nomi con front, back, disc).", GREY);
 
     header(x0, 614, "3", "Dove installare");
-    field(x0, 652, fw - 150, 34, dest, "");
-    if (button(x0 + fw - 138, 652, 138, 34, "Cambia...", edit, 0) && pick(p, sizeof p, K_DIR, "Dove installare")) {
-        if (ends_with(p, "Gekido Collection")) snprintf(dest, sizeof dest, "%s", p); else snprintf(dest, sizeof dest, "%s" SEP "Gekido Collection", p);
-    }
+    field(x0, 652, fw - 150, 34, dest, "crea o scegli la cartella dove installare la collection");
+    /* the folder chosen is the installation itself: no name is added to it */
+    if (button(x0 + fw - 138, 652, 138, 34, dest[0] ? "Cambia..." : "Scegli...", edit, 0) && pick(p, sizeof p, K_DIR, "Dove installare"))
+        snprintf(dest, sizeof dest, "%s", p);
     checkbox(x0, 696, "Collegamento sul desktop", &shortcut, edit);
     checkbox(x0, 726, "Elimina i file intermedi alla fine (libera spazio, la prossima build sara' piu' lenta)", &clean, edit);
 
@@ -660,6 +680,8 @@ static int draw(void)
         int space_ok = fg < 0 || fg >= need;
         if (!space_ok) { char m[400]; snprintf(m, sizeof m, "Spazio libero insufficiente: %.1f GB, ne servono circa %.0f. Scegli un altro disco o libera spazio.|Not enough free space: %.1f GB, about %.0f needed. Pick another drive or free some space.", fg, need, fg, need);
             text_wrap(small, x0, 764, fw, tr(m), ERRC, 19); }
+        else if (dest[0] && folder_state() == 2)
+            text_wrap(small, x0, 764, fw, "La cartella scelta non e' vuota: la collection si installa qui dentro, nelle cartelle Collection, Setup, _build, dumps e artwork.|The chosen folder is not empty: the collection installs inside it, in the folders Collection, Setup, _build, dumps and artwork.", SILVER, 19);
         else text_wrap(small, x0, 764, fw, "La prima installazione scarica gli strumenti (circa 3 GB) e ricompila i giochi: dai 30 ai 60 minuti, a seconda del PC. Puoi installare anche un solo gioco e aggiungere l'altro rilanciando il setup.", GREY, 19);
         int any = (ps1.ok || (gba.ok && bios.ok)) && space_ok;
         if (button(W / 2 - 160, H - 92, 320, 60, existing_install() ? "AGGIORNA" : "INSTALLA", any && dest[0], 1)) {
@@ -704,11 +726,7 @@ int main(int argc, char **argv)
     (void)argc; (void)argv;
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return 1;
     { char *bp = SDL_GetBasePath(); snprintf(here, sizeof here, "%s", bp ? bp : "./"); if (bp) SDL_free(bp); }
-#ifdef _WIN32
-    { char pf[MAX_PATH]; if (SHGetFolderPathA(NULL, CSIDL_PROFILE, NULL, 0, pf) == S_OK) snprintf(dest, sizeof dest, "%s\\Games\\Gekido Collection", pf); }
-#else
-    snprintf(dest, sizeof dest, "%s/Giochi/Gekido Collection", getenv("HOME") ? getenv("HOME") : ".");
-#endif
+    dest[0] = 0;   /* no default: the player creates or picks the folder */
     win = SDL_CreateWindow("Gekido Collection - Setup", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, W, H, 0);
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);

@@ -137,10 +137,12 @@ static int list_dir(const char *dir, char names[][260], int max)
 static char base[1200], ini_path[1300];
 static long long last_played[2];
 static int fullscreen;
+static char ini_root[1200];   /* where the collection was the last time it started */
+static char install_root[1200];
 static void save_ini(void)
 {
     FILE *f = ufopen(ini_path, "w"); if (!f) return;
-    fprintf(f, "lang=%s\nfullscreen=%d\nlast_ps1=%lld\nlast_gba=%lld\n", ui_lang ? "en" : "it", fullscreen, last_played[0], last_played[1]);
+    fprintf(f, "lang=%s\nfullscreen=%d\nlast_ps1=%lld\nlast_gba=%lld\nroot=%s\n", ui_lang ? "en" : "it", fullscreen, last_played[0], last_played[1], ini_root);
     fclose(f);
 }
 static void load_ini(void)
@@ -152,6 +154,7 @@ static void load_ini(void)
         else if (!strncmp(l, "fullscreen=", 11)) fullscreen = atoi(l + 11);
         else if (!strncmp(l, "last_ps1=", 9)) last_played[0] = atoll(l + 9);
         else if (!strncmp(l, "last_gba=", 9)) last_played[1] = atoll(l + 9);
+        else if (!strncmp(l, "root=", 5)) snprintf(ini_root, sizeof ini_root, "%s", l + 5);
     }
     free(b);
 }
@@ -259,6 +262,92 @@ static void set_frame(game_t *g, int on)
     g->frame = read_frame(g);
 }
 
+/* ---- a renamed or moved installation ----
+ * The games keep absolute paths (PS1 settings.toml [disc] path, GBA rom.cfg)
+ * and Windows junctions hold absolute targets. The launcher knows where the
+ * collection is now: it puts the new folder in place of the old one and makes
+ * the artwork links again. */
+static void fwd(char *p) { for (; *p; p++) if (*p == '\\') *p = '/'; }
+static int same_path(const char *a, const char *b)
+{
+    char x[1200], y[1200]; snprintf(x, sizeof x, "%s", a); snprintf(y, sizeof y, "%s", b); fwd(x); fwd(y);
+    size_t lx = strlen(x), ly = strlen(y); while (lx && x[lx - 1] == '/') x[--lx] = 0; while (ly && y[ly - 1] == '/') y[--ly] = 0;
+#ifdef _WIN32
+    return !SDL_strcasecmp(x, y);
+#else
+    return !strcmp(x, y);
+#endif
+}
+static char *replace_all(const char *src, const char *from, const char *to, int *n)
+{
+    size_t lf = strlen(from), lt = strlen(to); if (!lf) return NULL;
+    size_t cap = strlen(src) + 1; for (const char *q = src; (q = SDL_strcasestr(q, from)); q += lf) cap += lt;
+    char *o = malloc(cap), *w = o; const char *r = src;
+    for (const char *q; (q = SDL_strcasestr(r, from)); r = q + lf) { memcpy(w, r, (size_t)(q - r)); w += q - r; memcpy(w, to, lt); w += lt; (*n)++; }
+    strcpy(w, r); return o;
+}
+static void rewrite_paths(const char *file, const char *old_root, const char *new_root)
+{
+    char *b = slurp(file, NULL); if (!b) return;
+    char of[1200], nf[1200], ob[1200], nb[1200];
+    snprintf(of, sizeof of, "%s", old_root); fwd(of); snprintf(nf, sizeof nf, "%s", new_root); fwd(nf);
+    snprintf(ob, sizeof ob, "%s", of); snprintf(nb, sizeof nb, "%s", nf);
+    for (char *c = ob; *c; c++) if (*c == '/') *c = '\\';
+    for (char *c = nb; *c; c++) if (*c == '/') *c = '\\';
+    int n = 0; char *t1 = replace_all(b, of, nf, &n); char *t2 = t1 ? replace_all(t1, ob, nb, &n) : NULL;
+    if (n && t2) { FILE *f = ufopen(file, "wb"); if (f) { fwrite(t2, 1, strlen(t2), f); fclose(f); } }
+    free(t1); free(t2); free(b);
+}
+static int derive_old_root(char *out, size_t n)   /* first start after an update: from the games' own files */
+{
+    static const char *probe[2][2] = { { "games" SEP "ps1" SEP "settings.toml", "/dumps/ps1/" }, { "games" SEP "gba" SEP "rom.cfg", "/Collection/games/gba/" } };
+    for (int i = 0; i < 2; i++) {
+        char p[1400]; snprintf(p, sizeof p, "%s%s", base, probe[i][0]);
+        char *b = slurp(p, NULL); if (!b) continue;
+        fwd(b); char *k = SDL_strcasestr(b, probe[i][1]);
+        if (k) { char *st = k; while (st > b && st[-1] != '"' && st[-1] != '\n' && st[-1] != '=') st--; while (*st == ' ') st++;
+                 snprintf(out, n, "%.*s", (int)(k - st), st); free(b); return out[0] != 0; }
+        free(b);
+    }
+    return 0;
+}
+static int dir_readable(const char *d)
+{
+#ifdef _WIN32
+    wchar_t w[1400]; char pat[1400]; snprintf(pat, sizeof pat, "%s" SEP "*", d); MultiByteToWideChar(CP_UTF8, 0, pat, -1, w, 1400);
+    WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(w, &fd); if (h == INVALID_HANDLE_VALUE) return 0; FindClose(h); return 1;
+#else
+    struct stat st; return stat(d, &st) == 0 && S_ISDIR(st.st_mode);
+#endif
+}
+static void relink_artwork(const char *game_dir)
+{
+    char link[1400], target[1400]; snprintf(link, sizeof link, "%s%s" SEP "artwork", base, game_dir); snprintf(target, sizeof target, "%s" SEP "artwork", install_root);
+    if (dir_readable(link) || !dir_readable(target)) return;
+#ifdef _WIN32
+    wchar_t wl[1400]; MultiByteToWideChar(CP_UTF8, 0, link, -1, wl, 1400);
+    RemoveDirectoryW(wl);   /* a junction: removes the link only */
+    char cmd[3000]; snprintf(cmd, sizeof cmd, "cmd.exe /c mklink /J \"%s\" \"%s\"", link, target);
+    wchar_t wc[3000]; MultiByteToWideChar(CP_UTF8, 0, cmd, -1, wc, 3000);
+    STARTUPINFOW si; PROCESS_INFORMATION pi; memset(&si, 0, sizeof si); si.cb = sizeof si;
+    if (CreateProcessW(NULL, wc, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) { WaitForSingleObject(pi.hProcess, 5000); CloseHandle(pi.hProcess); CloseHandle(pi.hThread); }
+#else
+    unlink(link); if (symlink("../../../artwork", link)) {}
+#endif
+}
+static void repair_install(void)
+{
+    char old[1200] = "";
+    if (ini_root[0]) snprintf(old, sizeof old, "%s", ini_root); else derive_old_root(old, sizeof old);
+    if (old[0] && !same_path(old, install_root)) {
+        static const char *files[] = { "games" SEP "ps1" SEP "settings.toml", "games" SEP "ps1" SEP "disc.cfg", "games" SEP "ps1" SEP "bios.cfg",
+                                       "games" SEP "gba" SEP "rom.cfg", "games" SEP "gba" SEP "bios.cfg", "games" SEP "gba" SEP "config.ini" };
+        for (size_t i = 0; i < sizeof files / sizeof *files; i++) { char p[1400]; snprintf(p, sizeof p, "%s%s", base, files[i]); rewrite_paths(p, old, install_root); }
+    }
+    relink_artwork("games" SEP "ps1"); relink_artwork("games" SEP "gba");
+    if (!same_path(ini_root, install_root)) { snprintf(ini_root, sizeof ini_root, "%s", install_root); save_ini(); }
+}
+
 static void refresh_game(game_t *g)
 {
     snprintf(g->dir_full, sizeof g->dir_full, "%s%s", base, g->dir);
@@ -356,7 +445,6 @@ static int setup_path(char *exe, size_t n, char *dir, size_t dn)
     snprintf(exe, n, "%s" SEP "GekidoCollection-Setup" EXE, dir);
     return file_exists(exe);
 }
-static char install_root[1200];
 static void open_setup(void)
 {
     char exe[1400], dir[1300];
@@ -560,6 +648,7 @@ int main(int argc, char **argv)
                 SDL_SetTextureBlendMode(logo_tex, SDL_BLENDMODE_BLEND); SDL_SetTextureScaleMode(logo_tex, SDL_ScaleModeBest); logo_w = w; logo_h = h; stbi_image_free(px); }
       px = stbi_load_from_memory(art_icon, (int)art_icon_size, &w, &h, &n, 4);
       if (px) { SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(px, w, h, 32, w * 4, SDL_PIXELFORMAT_RGBA32); if (sf) { SDL_SetWindowIcon(win, sf); SDL_FreeSurface(sf); } stbi_image_free(px); } }
+    repair_install();
     for (int i = 0; i < 2; i++) refresh_game(&games[i]);
     focus_id = games[0].installed ? 0 : games[1].installed ? 10 : 203;
     if (getenv("GKC_LAUNCHER_VIEW")) {   /* tests: open on an extra */

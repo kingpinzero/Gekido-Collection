@@ -108,6 +108,14 @@ run git -C "$COL_SRC" checkout -f FETCH_HEAD
 run git -C "$COL_SRC" submodule sync --recursive
 run git -C "$COL_SRC" submodule update --init --recursive --force
 PS1_SRC="$COL_SRC/games/ps1"; GBA_SRC="$COL_SRC/games/gba"
+# A renamed or moved installation: CMake refuses a cache made in another
+# folder, so those build folders are made again (sources and tools stay).
+find "$SRC" -maxdepth 7 -name CMakeCache.txt 2>/dev/null | while IFS= read -r c; do
+    [ -f "$c" ] || continue
+    d="$(dirname "$c")"; want="$d"; [ "$WIN" = 1 ] && want="$(cygpath -m "$d")"
+    have="$(sed -n 's/^CMAKE_CACHEFILE_DIR:INTERNAL=//p' "$c" | tr -d '\r')"
+    if [ -n "$have" ] && [ "${have,,}" != "${want,,}" ]; then echo "cartella spostata, rifaccio: $d"; rm -rf "$d"; fi
+done
 # the two separate repositories of the first test setups are no longer used
 rm -rf "$SRC/GekidoRecomp" "$SRC/GekidoAdvanceRecomp"
 
@@ -250,7 +258,7 @@ link_art() { # cartella_gioco: games/<x>/artwork -> DEST/artwork (junction on Wi
         powershell.exe -NoProfile -NonInteractive -Command "New-Item -ItemType Junction -Path '$p' -Target '$t' | Out-Null" \
             || { echo "collegamento artwork non riuscito, copio: $a"; cp -r "$DEST/artwork" "$a"; }
     else
-        ln -s "$DEST/artwork" "$a"
+        ln -s ../../../artwork "$a"   # relative: survives a renamed installation
     fi
 }
 link_art "$COLL/games/ps1"; link_art "$COLL/games/gba"
