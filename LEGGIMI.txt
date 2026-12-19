@@ -1,10 +1,16 @@
-GEKIDO COLLECTION - Setup
-=========================
+GEKIDO COLLECTION 1.0 - Setup
+=============================
 1. Avvia GekidoCollection-Setup.exe
-2. Scegli il .cue del tuo Gekido: Urban Fighters (PAL, SLES-01241),
+2. Scegli il .cue del tuo Gekido: Urban Fighters (PAL, SLES-01241, 7 tracce),
    la ROM europea di Gekido Advance e il BIOS GBA (o premi "Scarica"
-   per il BIOS open source).
+   per il BIOS open source). Puoi installare anche un solo gioco.
 3. Scegli dove installare e premi INSTALLA.
-La prima volta il setup scarica MSYS2 e gli strumenti di compilazione
-(serve internet, circa 1-2 GB, 20-40 minuti). Nessun file del gioco e'
-incluso: tutto viene ricostruito dai tuoi file.
+   La prima volta il setup scarica un MSYS2 portatile, gli strumenti e i
+   sorgenti e ricompila i giochi dai tuoi file: serve internet, circa 3 GB,
+   dai 30 ai 60 minuti. Niente viene installato fuori dalla cartella scelta.
+4. Avvia la Gekido Collection dal collegamento sul desktop.
+
+Nessun file dei giochi e' incluso: tutto viene ricostruito dai tuoi file.
+Per aggiornare o riparare: "Aggiorna / ripara" nel launcher.
+Per disinstallare: cancella la cartella.
+https://github.com/kingpinzero/Gekido-Collection
