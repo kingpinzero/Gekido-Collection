@@ -36,7 +36,7 @@ extern const unsigned int art_logo_size, art_icon_size;
 
 static SDL_Window *win; static SDL_Renderer *ren;
 static const int W = 1280, H = 720;
-#define VERSION "1.0"
+#define VERSION "1.0.1"
 
 /* ---------------------------------------------------------------- lingua */
 static int ui_lang; /* 0 italiano, 1 english */

@@ -1,5 +1,5 @@
-GEKIDO COLLECTION 1.0 - Setup
-=============================
+GEKIDO COLLECTION 1.0.1 - Setup
+===============================
 1. Avvia GekidoCollection-Setup.exe
 2. Scegli il .cue del tuo Gekido: Urban Fighters (PAL, SLES-01241, 7 tracce),
    la ROM europea di Gekido Advance e il BIOS GBA (o premi "Scarica"

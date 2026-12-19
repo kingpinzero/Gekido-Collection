@@ -25,7 +25,7 @@ exec > >(tee -a "$LOG") 2>&1
 # allo script per le prove), alla versione di questo setup; i motori sono suoi
 # sottomoduli, fissati alla versione provata.
 REPO="${GKC_REPO:-https://github.com/kingpinzero/Gekido-Collection.git}"
-REF="${GKC_REF:-v1.0}"   # this setup = this tag of the repository
+REF="${GKC_REF:-v1.0.1}"   # this setup = this tag of the repository
 
 case "$(uname -s)" in MINGW*|MSYS*) WIN=1 ;; *) WIN=0 ;; esac
 [ "$WIN" = 1 ] && export PATH="/mingw64/bin:$PATH"
