@@ -1,0 +1,23 @@
+format_version = 11
+id = "gekido.presentation"
+version = "1.0.0"
+name = "Gekido presentation"
+author = "Gekido Collection"
+description = "Gekido Collection artwork around the game image."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLES-01241"
+
+[[feature]]
+id = "tv-frame"
+name = "TV frame"
+description = "Draws a 90s TV around the 4:3 picture, in the side margins of a wide window or full screen. Presentation only: the game is not changed. Uses the OpenGL renderer."
+group = "Visual"
+default_enabled = true
+
+[[plugin]]
+feature = "tv-frame"
+id = "gekido.presentation.tv-frame"

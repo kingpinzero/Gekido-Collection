@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Gekido
+Exec=Gekido_Recompiled
+Icon=gekido
+Categories=Game;
+Terminal=false

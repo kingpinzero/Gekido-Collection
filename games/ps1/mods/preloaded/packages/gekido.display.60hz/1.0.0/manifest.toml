@@ -1,0 +1,59 @@
+format_version = 11
+id = "gekido.display.60hz"
+version = "1.0.0"
+name = "Gekido 60 Hz"
+author = "Gekido Collection"
+description = "Runs the PAL release in its dormant NTSC (60 Hz) video mode."
+license = "MIT"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-01241"
+
+# The PAL executable keeps the NTSC code path from the USA release: every
+# SetVideoMode call (0x8001180C, 0x80011A60, 0x80011CA0, 0x80013140) picks
+# MODE_NTSC when the halfword at 0x800B67EC is non-zero, but the boot code
+# clears it and nothing ever sets it. The game logic advances one step per
+# displayed frame, so 60 Hz plays at the USA release's speed (20% faster
+# than PAL), which is the speed the game was designed around.
+[[feature]]
+id = "ntsc-60hz"
+name = "60 Hz (NTSC mode)"
+description = "Switches the game to its built-in 60 Hz NTSC video mode, as in the USA release. The game runs at the original USA speed, 20% faster than the PAL version. Takes effect on the next launch."
+group = "Display"
+default_enabled = false
+
+# 0x800100E8: addiu v0, zero, 1   (v0 = 1, still live at 0x800100F0)
+# 0x800100F0: sh zero, 0x67EC(at) -> sh v0, 0x67EC(at)   (flag = 1)
+[[patch]]
+feature = "ntsc-60hz"
+target = "main_exe"
+address = 0x800100F0
+expected = "ec 67 20 a4"
+replace = "ec 67 22 a4"
+
+# The NTSC branch of the graphics init (0x80011978) sets a 220-line screen
+# and a 0.8 horizontal scale. Loading screens are laid out for 240 lines, so
+# their progress bar fell below the bottom edge. Give the NTSC branch the PAL
+# geometry instead: same 240-line picture as the European release, at 60 Hz.
+# 0x800119A8: addiu v0, zero, 0xCCC -> 0x1000   (X scale, 0x800B67F4)
+[[patch]]
+feature = "ntsc-60hz"
+target = "main_exe"
+address = 0x800119A8
+expected = "cc 0c 02 24"
+replace = "00 10 02 24"
+
+# 0x800119D0: addiu v0, zero, 0xDC -> 0xF0      (screen height, 0x800B67E2)
+[[patch]]
+feature = "ntsc-60hz"
+target = "main_exe"
+address = 0x800119D0
+expected = "dc 00 02 24"
+replace = "f0 00 02 24"
+
+# The PAL default screen position (Y = 30) pushed the bottom of the 240-line
+# NTSC frame off screen; the plugin holds the vertical offset at 0 in NTSC.
+[[plugin]]
+feature = "ntsc-60hz"
+id = "gekido.display.ntsc-screen-position"

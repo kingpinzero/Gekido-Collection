@@ -1,0 +1,67 @@
+format_version = 11
+id = "gekido.boot"
+version = "1.0.0"
+name = "Gekido boot options"
+author = "Gekido Collection"
+description = "Faster start-up: skip the logos and the opening movie, and pick the language in advance."
+license = "MIT"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-01241"
+
+[[feature]]
+id = "skip-intro"
+name = "Skip intro"
+description = "Goes straight to the menu at start-up, skipping the Infogrames and NAPS team logos, the copyright screen and the opening movie."
+group = "Boot"
+default_enabled = false
+
+# Boot sequence (0x8003DE..): INTRO.SXA + INTRO.EXE (logos, copyright), then
+# GAME.SXA + FMV.EXE (opening movie), then the front end at 0x8003E0D4. The
+# game already jumps there itself when it comes back to the title; make that
+# jump unconditional: lui v0,0x800A / lh v0,0x47C6(v0) -> j 0x8003E0D4 / nop.
+[[patch]]
+feature = "skip-intro"
+target = "main_exe"
+address = 0x8003DEA0
+expected = "0a 80 02 3c c6 47 42 84"
+replace = "35 f8 00 08 00 00 00 00"
+
+[[feature]]
+id = "language"
+name = "Preset language"
+description = "Skips the language screen and always uses the language chosen here."
+group = "Boot"
+default_enabled = false
+
+[[option]]
+feature = "language"
+id = "language"
+label = "Language"
+type = "choice"
+default = "it"
+
+[[option.choice]]
+value = "it"
+label = "Italiano"
+
+[[option.choice]]
+value = "en"
+label = "English"
+
+[[option.choice]]
+value = "fr"
+label = "Français"
+
+[[option.choice]]
+value = "de"
+label = "Deutsch"
+
+[[option.choice]]
+value = "es"
+label = "Español"
+
+[[plugin]]
+feature = "language"
+id = "gekido.boot.language"

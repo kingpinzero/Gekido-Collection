@@ -1,0 +1,107 @@
+diff --git a/recompiler/CMakeLists.txt b/recompiler/CMakeLists.txt
+index 7cca2026..07ef5c2a 100644
+--- a/recompiler/CMakeLists.txt
++++ b/recompiler/CMakeLists.txt
+@@ -1453,7 +1453,9 @@ if(BUILD_TESTING)
+                 pad_trace
+                 psx_chd
+                 sbi_registry
+-                static_fragment_variant_keys)
++                static_fragment_variant_keys
++                audited_region_cache
++                debug_transport)
+             add_test(
+                 NAME ${_t}
+                 COMMAND ${Python3_EXECUTABLE}
+diff --git a/runtime/include/sbi_registry.h b/runtime/include/sbi_registry.h
+index ce011b93..eaa613ba 100644
+--- a/runtime/include/sbi_registry.h
++++ b/runtime/include/sbi_registry.h
+@@ -6,6 +6,7 @@ static constexpr SbiRequirement kSbiRequirements[] = {
+ // Warning-only serials; no pressing or companion hash qualification.
+ static constexpr const char* kKnownLibcryptSerials[] = {
+     "SCES-02105",
++    "SLES-01241",
+     "SLES-01301",
+     "SLES-02328",
+     "SLES-02529",
+diff --git a/runtime/runtime.cmake b/runtime/runtime.cmake
+index df56e2c5..f6d1e7cc 100644
+--- a/runtime/runtime.cmake
++++ b/runtime/runtime.cmake
+@@ -1992,6 +1992,8 @@ function(psxrecomp_add_runtime_target target)
+                 # a shell, which cannot round-trip the executable's quoted
+                 # string definitions (notably the pipe-separated BIOS stems).
+                 add_library(${target}_app_icon OBJECT "${_psxrt_rc}")
++                # windres reports no dependencies: rebuild when the .ico changes
++                set_source_files_properties("${_psxrt_rc}" PROPERTIES OBJECT_DEPENDS "${PSXRT_APP_ICON}")
+                 target_sources(${target} PRIVATE $<TARGET_OBJECTS:${target}_app_icon>)
+                 message(STATUS "psxrecomp ${target}: APP_ICON=${PSXRT_APP_ICON} (RC=${CMAKE_RC_COMPILER})")
+             else()
+@@ -2201,6 +2203,10 @@ function(psxrecomp_add_runtime_target target)
+         PSX_MAX_PLAYERS=${PSXRT_MAX_PLAYERS}
+         PSX_MEMCARD_SLOTS=${PSXRT_MEMCARD_SLOTS}
+         FMT_HEADER_ONLY=1
++        # Same fmt 9.1.0 consteval workaround recompiler/CMakeLists.txt applies to
++        # its fmt target: the runtime compiles recompiler sources header-only, and
++        # clang 21 (cmake-clang-v1) rejects fmt's own literal format strings.
++        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:FMT_CONSTEVAL=>
+         $<$<PLATFORM_ID:Windows>:NOMINMAX>
+         $<$<BOOL:${PSX_SDL3}>:PSX_SDL3=1>
+         $<$<CXX_COMPILER_ID:MSVC>:SDL_MAIN_HANDLED>
+diff --git a/runtime/src/launcher_player_settings.inc b/runtime/src/launcher_player_settings.inc
+index 5e8998d2..612070c5 100644
+--- a/runtime/src/launcher_player_settings.inc
++++ b/runtime/src/launcher_player_settings.inc
+@@ -39,7 +39,13 @@ std::string player_setting_flag(bool value) { return value?"true":"false"; }
+ 
+ template<class F> void each_player_setting(F callback) {
+     for (const auto& spec:kExistingPlayerSettings) callback(spec);
+-    for (const auto& spec:PSXRecompV4::kExtraPlayerSettings) callback(spec);
++    for (const auto& spec:PSXRecompV4::kExtraPlayerSettings) {
++        /* A title that hides the render pipeline (game.toml [video]
++         * offer_render_pipeline = false) has no Smooth motion to tune. */
++        if (!g_offer_render_pipeline &&
++            !std::strcmp(spec.key,"frame_generation_method")) continue;
++        callback(spec);
++    }
+ }
+ const PlayerSpec* player_setting_at(const char* page,int index) {
+     const PlayerSpec* result=nullptr;
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index 1f6a76a5..e840cc4a 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -18298,6 +18298,11 @@ namespace {
+         regional_artwork = PSXRecompV4::regional::root.empty()
+             ? std::string() : psx_path::utf8(PSXRecompV4::regional::root / "artwork");
+         gi->artwork_root = regional_artwork.empty() ? nullptr : regional_artwork.c_str();
++        /* Fetch cover: PS1 covers by disc serial from xlenore/psx-covers (the
++         * set DuckStation's cover downloader uses). Only on the player's click;
++         * saved to the launcher's own cover file, never redistributed. */
++        gi->cover_url_template =
++            "https://raw.githubusercontent.com/xlenore/psx-covers/main/covers/default/{serial}.jpg";
+         gi->disc_selection_locked = PSXRecompV4::regional::disc_selection_locked ? 1 : 0;
+         gi->dashboard_quick_controls = g_launcher_quick_controls ? 1 : 0;
+ #endif
+@@ -18776,7 +18781,7 @@ void mh_launcher_game_info(RecompLauncherCGameInfo* out) {
+     gi.num_discs = g_ovl_disc_path.empty() ? 0 : 1;
+     gi.renderer_labels = kOvlRenderers;
+     gi.num_renderers = g_launcher_vulkan_available ? 3 : 2;
+-    gi.has_render_pipeline = 1;
++    gi.has_render_pipeline = g_offer_render_pipeline ? 1 : 0;
+     gi.has_vsync = 1;
+     gi.mods = player_settings_provider(PSXRecompV4::mod_runtime_launcher_provider());
+ #if defined(PSX_HAS_RECOMP_NET) && defined(PSX_HAS_LOBBY_CLIENT)
+diff --git a/tools/disc_companion.py b/tools/disc_companion.py
+index 6ae8c7dc..624a1fdb 100644
+--- a/tools/disc_companion.py
++++ b/tools/disc_companion.py
+@@ -41,6 +41,7 @@ KNOWN_LIBCRYPT_TRACKS = {
+ KNOWN_LIBCRYPT_SERIALS = set(KNOWN_LIBCRYPT_TRACKS.values()) | {
+     entry["serial"] for entry in REQUIRED_SBI.values()
+ } | {
++    "SLES-01241",  # Gekido: Urban Fighters (Europe)
+     "SLES-01301",  # Legacy of Kain: Soul Reaver
+     "SLES-02328", "SLES-12328", "SLES-22328",  # Galerians, discs 1-3
+     "SLES-03324",  # Asterix: Mega Madness

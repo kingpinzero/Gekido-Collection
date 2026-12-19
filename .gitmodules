@@ -1,0 +1,12 @@
+[submodule "games/ps1/psxrecomp"]
+	path = games/ps1/psxrecomp
+	url = https://github.com/mstan/psxrecomp.git
+[submodule "games/ps1/recomp-ui"]
+	path = games/ps1/recomp-ui
+	url = https://github.com/RetroPortingToolKit/recomp-ui.git
+[submodule "games/gba/gbarecomp"]
+	path = games/gba/gbarecomp
+	url = https://github.com/mstan/gbarecomp.git
+[submodule "games/gba/recomp-ui"]
+	path = games/gba/recomp-ui
+	url = https://github.com/mstan/recomp-ui.git

@@ -1,0 +1,6 @@
+wbuild/
+dist/
+*.exe
+GekidoCollection
+GekidoCollection-Setup
+*.bundle

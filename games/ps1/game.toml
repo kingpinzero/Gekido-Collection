@@ -1,0 +1,128 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Gekido"
+id = "SLES-01241"
+players = 4
+exe = "disc/SLES_012.41"
+disc = "C:/Users/Daniele/Desktop/Gekido Collection/dump_ps1/Gekido - Urban Fighters (Europe) (En,Fr,De,Es,It).cue"
+load_address = "0x80010000"
+entry_pc = "0x80085EB0"
+text_size = "0x0009D800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Gekido - Urban Fighters (Europe) (En,Fr,De,Es,It) (Track 1).bin"
+cue_name = "Gekido - Urban Fighters (Europe) (En,Fr,De,Es,It).cue"
+boot_exe = "SLES_012.41"
+known_sizes = [63583968]
+known_md5 = [
+  "96315551e8c08f93e577f1720c54618d",
+]
+known_sha1 = [
+  "05eb25fdeb2f034704c1f324ebca51068a7b965e",
+]
+known_crc32 = [
+  "9982ba8b",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+# 0x80010760 runs a freshly loaded overlay (BIOS Exec wrapper). The
+# gekido.boot.language mod patches the front-end overlay here, after it is in
+# RAM and before any of its code runs.
+mod_function_entry_funcs = ["0x80010760"]
+
+# Frame-rate lock, built into the executable so it also holds in netplay
+# (online sessions clear all mods). Gekido's main loop never waits for vblank:
+# on a PS1 the GPU's drawing time held it near half the refresh rate, while the
+# recompiled GPU finishes instantly, so light scenes ran too fast. The rewrite
+# of 0x80042238..0x80042263 (if (!paused) frame_counter++, now gp-relative,
+# gp = 0x800A4244) makes room for VSync(2) at the top of it: 25 fps PAL,
+# 30 fps with the 60 Hz mod. Only the gameplay loop is touched; the shared
+# buffer swap also runs on the loading screen, where waiting broke the loader.
+[[recompiler.patch]]
+id = "gekido-frame-lock-01"
+address = "0x80042238"
+expected = "0x3C02800A"
+replacement = "0x0C02189B"
+[[recompiler.patch]]
+id = "gekido-frame-lock-02"
+address = "0x8004223C"
+expected = "0x84424394"
+replacement = "0x24040002"
+[[recompiler.patch]]
+id = "gekido-frame-lock-03"
+address = "0x80042240"
+expected = "0x00000000"
+replacement = "0x87820150"
+[[recompiler.patch]]
+id = "gekido-frame-lock-04"
+address = "0x80042244"
+expected = "0x14400007"
+replacement = "0x00000000"
+[[recompiler.patch]]
+id = "gekido-frame-lock-05"
+address = "0x80042248"
+expected = "0x00000000"
+replacement = "0x14400006"
+[[recompiler.patch]]
+id = "gekido-frame-lock-06"
+address = "0x8004224C"
+expected = "0x3C02800A"
+replacement = "0x00000000"
+[[recompiler.patch]]
+id = "gekido-frame-lock-07"
+address = "0x80042250"
+expected = "0x8C42465C"
+replacement = "0x8F820418"
+[[recompiler.patch]]
+id = "gekido-frame-lock-08"
+address = "0x8004225C"
+expected = "0x3C01800A"
+replacement = "0xAF820418"
+[[recompiler.patch]]
+id = "gekido-frame-lock-09"
+address = "0x80042260"
+expected = "0xAC22465C"
+replacement = "0x00000000"
+
+[runtime]
+window_title = "Gekido Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+# The generic frame interpolation / Smooth motion paths are retired in this
+# psxrecomp; the replacement needs per-title scene metadata Gekido does not
+# have. Hide the rows that would do nothing (launcher and in-game menu).
+offer_render_pipeline = false
+offer_frame_interpolation = false
+renderer = "opengl"
+aspect_ratio = "4:3"
+# Baseline close to the launcher's "Best" preset; every value stays adjustable
+# in Settings (Display / PGXP).
+geometry_correction = true      # PGXP vertex correction (no wobbling polygons)
+perspective_texturing = true    # PGXP perspective-correct textures
+dithering = "off"
+texture_filtering = "bilinear"
+texture_lod = "mipmap"
+anisotropic_filtering = 16
+antialiasing_mode = "fxaa_hq"
+accurate_blending = true
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 7
+required_disc_fp = "11deb50412e3d579c8b37167c520700301f2a1a259eab07b4df8e4cd7f2a41bc"
+

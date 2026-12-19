@@ -1,0 +1,71 @@
+# NAPS team
+
+## Due ragazzi di Messina
+NAPS team nasce a Messina nel 1993 dall'incontro tra Fabio Capone e Domenico Barba. Domenico scrive il codice, Fabio disegna: grafica, animazioni, personaggi. Si conoscono grazie ad amici comuni, mentre entrambi lavorano part time in un negozio di videogiochi, e il loro primo "scambio" è fatto di due floppy disk passati di mano.
+Li unisce una passione precisa: i picchiaduro, da The Way of the Exploding Fist fino a Street Fighter II, con un debole di Fabio per i giochi SNK.
+Il nome del gruppo, racconta Fabio, nasce durante un volo verso l'Inghilterra, da un gioco di parole in inglese poco adatto a un manuale di istruzioni.
+
+## Shadow Fighter
+Il primo grande progetto parte nel 1992: un picchiaduro uno contro uno per Amiga, ispirato a Street Fighter II. La demo gira tra diversi editori italiani senza risposta, finché l'inglese Gremlin Interactive invita il team in Inghilterra.
+Shadow Fighter esce per Amiga nel dicembre 1994, con le musiche di Fabio Cicciarello. Le riviste Amiga lo accolgono con voti tra il 90 e il 95 per cento, ed è un successo di vendite. Per rispettare la data di uscita vengono tagliati diversi personaggi, tra cui un robot in stile Gundam. Un'espansione con otto lottatori in più resta nel cassetto, perché nel frattempo Gremlin abbandona l'Amiga.
+
+## Verso la PlayStation
+Gekido nasce, nelle parole di Domenico, dallo scheletro di un picchiaduro 2D per PC che diventa prima 2.5D e poi completamente 3D. L'idea iniziale era un gioco libero in tre dimensioni; i limiti della PlayStation portano invece a un picchiaduro a scorrimento in 3D, con molti boss e colori accesi.
+Per Fabio è una dichiarazione d'intenti: i beat 'em up a scorrimento non sono morti. Il passaggio dal 2D al 3D però è duro, perché la tecnologia dell'epoca fatica a restituire la sensazione dei picchiaduro disegnati a mano.
+Lo sviluppo inizia quando l'editore è ancora Gremlin, che nel frattempo viene acquisita da Infogrames.
+
+## Dopo Gekido
+Insieme a Gekido il team lavora anche a una versione 2D per Game Boy Advance e a Rageball, un erede di Speedball che esce nel 2003. Arrivano poi altri titoli, tra cui Iron Wings (2017), combattimenti aerei arcade nella Seconda guerra mondiale finanziati anche su Kickstarter, e Baldo: The Guardian Owls (2021), un'avventura in cel shading che secondo Fabio ha superato i 350.000 giocatori.
+In trent'anni NAPS ha firmato una quarantina di giochi, dall'Amiga a Nintendo Switch. È considerato lo studio di sviluppo italiano in attività da più tempo.
+
+## I Gekido che non abbiamo giocato
+La serie avrebbe potuto essere più lunga. Erano in lavorazione una versione per Game Boy Color, di cui NAPS ha pubblicato il prototipo il 13 febbraio 2017, una per N-Gage e un nuovo capitolo per PSP, Gekido: The Dark Angel, mostrato con immagini e un trailer. Domenico ne ha parlato come di un "disallineamento dei pianeti". Alla domanda se la serie possa tornare, ha risposto: "Assolutamente sì!".
+
+# Gekido: Urban Fighters
+
+## L'uscita
+Gekido arriva su PlayStation nella primavera del 2000: in Francia il 15 maggio, nel Regno Unito il 19 maggio, pubblicato in Europa da Infogrames. In Nord America lo pubblica Interplay, dal 2 giugno 2000. Nei titoli di coda il design è di Fabio Capone e Domenico Barba, la grafica di Fabio e la programmazione di Domenico; il gioco è dedicato a Ian Stewart, cofondatore di Gremlin.
+Anche il disegnatore Marvel Joe Madureira ha contribuito al progetto.
+
+## La storia
+Angela è stata rapita. I suoi genitori incaricano il detective privato Travis di indagare sul boss del crimine Kintaro. Al suo fianco ci sono Michelle, Ushi e Tetsuo: quattro stili di lotta diversi, dalla strada all'addestramento militare, dalla forza bruta alle arti marziali.
+
+## Le modalità
+Urban Fighters è la storia, un picchiaduro a scorrimento in 3D nello spirito di Streets of Rage e Double Dragon, fino a quattro giocatori. Arena Battle è lo scontro libero per due-quattro giocatori, disponibile da subito. Le altre modalità si guadagnano giocando: Shadow Fighter (il nome del primo gioco del team), Survival, Team Battle e Street Gang Battle.
+
+## L'accoglienza
+La critica lo accoglie in modo diviso: GameSpot gli dà 7,4 e IGN 7,8, altre riviste sono più severe, e la media su GameRankings si ferma al 66 per cento. Negli anni però Gekido diventa un piccolo culto, ricordato soprattutto per il multigiocatore a quattro.
+
+## Segreti
+- Shadow Fighter: finisci Urban Fighters una volta.
+- Survival: finisci Urban Fighters due volte.
+- Team Battle: finisci Urban Fighters tre volte.
+- Street Gang Battle: finisci Urban Fighters con Kintaro, Angela o Akujin.
+- Kobuchi: finisci Urban Fighters con Tetsuo e Ushi.
+- Gorilla: finisci Urban Fighters con Travis e Michelle.
+- Kintaro: finisci Urban Fighters con Gorilla. Per usarlo anche in Urban Fighters, finiscilo a difficoltà difficile.
+- Angela: finisci Urban Fighters con Kobuchi. Per usarla anche in Urban Fighters, finiscilo a difficoltà difficile.
+- Akujin: finisci Urban Fighters a difficoltà difficile.
+Nella Gekido Collection, Gorilla, Kobuchi e tutte le modalità si possono sbloccare anche dai trucchi del menu Mods.
+
+# Gekido Advance: Kintaro's Revenge
+
+## Un editore all'ultimo momento
+La versione per Game Boy Advance, in 2D, nasce negli stessi anni di Gekido ma per molto tempo non trova un editore. Poco prima dell'E3 2002 il team la affida a Zoo Digital Publishing, fondata da ex dipendenti di Gremlin. All'E3 si fanno avanti anche Capcom, SNK, THQ e Ubisoft, ma il contratto con Zoo è già firmato.
+Il gioco esce in Europa l'8 novembre 2002; in Nord America arriva il 25 novembre 2003, pubblicato da DSI Games.
+
+## La storia
+Questa volta il protagonista è uno solo: Tetsuo. Tornato a casa del suo maestro, viene mandato in un villaggio di contadini isolato, dove i morti sembrano risvegliarsi da quando un vecchio tempio è stato invaso dai demoni. Dopo aver parlato con l'anziano custode del tempio, Tetsuo trova il villaggio attaccato: un abitante morente riesce solo a parlare di "corvi", e i bambini del villaggio sono scomparsi.
+
+## L'accoglienza
+Su una console portatile, Gekido Advance sorprende per grafica, animazioni e musica. La media su Metacritic è 70 su 100; GamesMaster gli dà l'85 per cento e Nintendo Power 4 su 5.
+
+## Il ritorno
+Nel 2018 NAPS riporta il gioco su console moderne come Gekido: Kintaro's Revenge: su Nintendo Switch il 22 marzo, su PlayStation 4 il 31 maggio, su Xbox One a luglio e su PC il 1 dicembre. Diciotto anni dopo il primo capitolo, Gekido torna così anche su una PlayStation.
+
+# Fonti
+- Multiplayer.it, "La storia di NAPS Team, 30 anni di carriera" (Damiano Gerli, 2023)
+- Unseen64, intervista a Domenico Barba (2016)
+- Arcade Attack, intervista a Fabio Capone
+- MobyGames, crediti di Gekido (PlayStation)
+- Wikipedia: NAPS team, Gekido, Gekido Advance: Kintaro's Revenge

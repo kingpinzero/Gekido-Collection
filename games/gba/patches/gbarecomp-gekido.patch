@@ -1,0 +1,195 @@
+diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
+index c68f7ab..40b0516 100644
+--- a/src/runtime/host_window.cpp
++++ b/src/runtime/host_window.cpp
+@@ -1464,6 +1464,97 @@ void draw_host_chrome(Backend* b, HostOverlay& ov, bool menu_open) {
+     draw_engine_long_press(b, ov);
+ }
+ 
++// ---- Gekido Collection: console frame (bezel) around the game screen ----
++// assets/bezel_gba.png is the artwork, assets/bezel_gba.txt the screen rect
++// ("x y w h" in the image's pixels). Drawn only in the default presentation;
++// the frame is letterboxed in the window and the game fills its screen.
++// GEKIDO_NO_BEZEL=1 or a missing file turns it off.
++#define STB_IMAGE_STATIC
++#define STB_IMAGE_IMPLEMENTATION
++#define STBI_ONLY_PNG
++#include "../../../recomp-ui/src/third_party/stb_image.h"
++namespace {
++struct GekidoBezel { SDL_Renderer* owner = nullptr; SDL_Texture* tex = nullptr; int w = 0, h = 0; SDL_Rect screen{}; bool tried = false; };
++GekidoBezel g_gekido_bezel;
++// The frame files are there (and not turned off): the window opens larger.
++bool gekido_bezel_present() {
++    const char* off = SDL_getenv("GEKIDO_NO_BEZEL");
++    if (off && off[0] && off[0] != '0') return false;
++    char* base = SDL_GetBasePath();
++    const std::string dir = base ? base : "";
++    if (base) SDL_free(base);
++    // the collection launcher's switch: assets/bezel_gba.off turns the frame off
++    if (SDL_RWops* off_rw = SDL_RWFromFile((dir + "assets/bezel_gba.off").c_str(), "rb")) { SDL_RWclose(off_rw); return false; }
++    SDL_RWops* rw = SDL_RWFromFile((dir + "assets/bezel_gba.txt").c_str(), "rb");
++    if (rw) SDL_RWclose(rw);
++    return rw != nullptr;
++}
++bool gekido_bezel_load(SDL_Renderer* r) {
++    GekidoBezel& z = g_gekido_bezel;
++    if (z.owner != r) { z = GekidoBezel{}; z.owner = r; }
++    if (z.tried) return z.tex != nullptr;
++    z.tried = true;
++    if (!gekido_bezel_present()) return false;
++    char* base = SDL_GetBasePath();
++    std::string dir = base ? base : "";
++    if (base) SDL_free(base);
++    SDL_RWops* rw = SDL_RWFromFile((dir + "assets/bezel_gba.txt").c_str(), "rb");
++    if (!rw) return false;
++    char txt[128] = {0};
++    SDL_RWread(rw, txt, 1, sizeof txt - 1); SDL_RWclose(rw);
++    if (std::sscanf(txt, "%d %d %d %d", &z.screen.x, &z.screen.y, &z.screen.w, &z.screen.h) != 4 ||
++        z.screen.w <= 0 || z.screen.h <= 0) return false;
++    rw = SDL_RWFromFile((dir + "assets/bezel_gba.png").c_str(), "rb");
++    if (!rw) return false;
++    const Sint64 n = SDL_RWsize(rw);
++    std::vector<unsigned char> data(n > 0 ? size_t(n) : 0);
++    if (n <= 0 || SDL_RWread(rw, data.data(), 1, data.size()) != data.size()) { SDL_RWclose(rw); return false; }
++    SDL_RWclose(rw);
++    int c = 0;
++    unsigned char* px = stbi_load_from_memory(data.data(), int(data.size()), &z.w, &z.h, &c, 4);
++    if (!px) return false;
++    z.tex = SDL_CreateTexture(r, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, z.w, z.h);
++    if (z.tex) { SDL_UpdateTexture(z.tex, nullptr, px, z.w * 4); SDL_SetTextureScaleMode(z.tex, SDL_ScaleModeLinear); }
++    stbi_image_free(px);
++    std::fprintf(stderr, "host_window: gekido bezel %dx%d screen=%d,%d %dx%d\n", z.w, z.h,
++                 z.screen.x, z.screen.y, z.screen.w, z.screen.h);
++    return z.tex != nullptr;
++}
++// Draws the frame and the game inside it; false = not active (normal path).
++bool gekido_bezel_draw(SDL_Renderer* r, SDL_Texture* frame, int scan_lines, int scan_strength) {
++    if (!frame || !gekido_bezel_load(r)) return false;
++    const GekidoBezel& z = g_gekido_bezel;
++    int lw = 0, lh = 0, ow = 0, oh = 0;
++    SDL_RenderGetLogicalSize(r, &lw, &lh);
++    SDL_RenderSetLogicalSize(r, 0, 0);
++    SDL_RenderSetViewport(r, nullptr);
++    SDL_GetRendererOutputSize(r, &ow, &oh);
++    const float s = std::min(float(ow) / z.w, float(oh) / z.h);
++    const int dw = int(z.w * s + 0.5f), dh = int(z.h * s + 0.5f);
++    if (z.screen.h * s < 160 * 2) {   // a small window: the plain game, bigger
++        if (lw > 0 && lh > 0) SDL_RenderSetLogicalSize(r, lw, lh);
++        return false;
++    }
++    const SDL_Rect dst{(ow - dw) / 2, (oh - dh) / 2, dw, dh};
++    SDL_RenderCopy(r, z.tex, nullptr, &dst);
++    const SDL_Rect scr{dst.x + int(z.screen.x * s + 0.5f), dst.y + int(z.screen.y * s + 0.5f),
++                       int(z.screen.w * s + 0.5f), int(z.screen.h * s + 0.5f)};
++    SDL_RenderCopy(r, frame, nullptr, &scr);
++    if (scan_lines && scan_strength > 0 && scr.h >= 160 * 2) {
++        SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
++        SDL_SetRenderDrawColor(r, 0, 0, 0, Uint8(scan_strength * 255 / 100));
++        for (int y = 0; y < 160; ++y) {
++            const int top = scr.y + (2 * y + 1) * scr.h / 320, bottom = scr.y + (y + 1) * scr.h / 160;
++            const SDL_Rect band{scr.x, top, scr.w, bottom - top};
++            SDL_RenderFillRect(r, &band);
++        }
++        SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
++    }
++    if (lw > 0 && lh > 0) SDL_RenderSetLogicalSize(r, lw, lh);
++    return true;
++}
++}  // namespace
++
+ void render_host_layers(Backend* b) {
+ #if defined(GBARECOMP_RUNTIME_UI)
+     const bool menu_open = runtime_menu_open(b);
+@@ -1964,6 +2055,12 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+     // Explicit unattended native-front-end override; owner handoffs omit it.
+     if (const char* hidden = std::getenv("GBARECOMP_QA_HIDDEN"); hidden && hidden[0] == '1')
+         window_flags = (window_flags & ~SDL_WINDOW_SHOWN) | SDL_WINDOW_HIDDEN;
++    if (gekido_bezel_present()) {   // room for the console frame: 16:9, at least 1280x720
++        int tw = 1280, th = 720;
++        SDL_Rect ub{};
++        if (SDL_GetDisplayUsableBounds(0, &ub) == 0 && ub.w >= 1760 && ub.h >= 1040) { tw = 1600; th = 900; }
++        if (win_w < tw || win_h < th) { win_w = tw; win_h = th; }
++    }
+     b->window = SDL_CreateWindow(title ? title : "gbarecomp",
+                                  SDL_WINDOWPOS_CENTERED,
+                                  SDL_WINDOWPOS_CENTERED,
+@@ -2891,7 +2988,11 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
+     const SDL_Rect destination{layout.x, layout.y, layout.width, layout.height};
+     SDL_RenderCopy(b->renderer, frame_texture, nullptr, &destination);
+ #else
+-    if (!b->expanded_view && !b->resize_driven_view && !b->integer_scale) {
++    const bool gekido_bezel = !b->expanded_view && !b->resize_driven_view && !b->integer_scale &&
++        gekido_bezel_draw(b->renderer, frame_texture, b->scanlines, b->scanline_strength);
++    if (gekido_bezel) {
++        // drawn with its frame above
++    } else if (!b->expanded_view && !b->resize_driven_view && !b->integer_scale) {
+         SDL_RenderCopy(b->renderer, frame_texture, nullptr, nullptr);
+     } else {
+         if (layout.width > 0 && layout.height > 0) {
+@@ -2906,7 +3007,7 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
+ #endif
+     // Present-time CRT-style bands never alter the guest framebuffer or HD
+     // readback. At less than 2x there is no room for a dark half-scanline.
+-    if (b->scanlines && b->scanline_strength > 0 && layout.height >= b->base_h * 2) {
++    if (!gekido_bezel && b->scanlines && b->scanline_strength > 0 && layout.height >= b->base_h * 2) {
+         int logical_w = 0, logical_h = 0;
+         SDL_RenderGetLogicalSize(b->renderer, &logical_w, &logical_h);
+         SDL_RenderSetLogicalSize(b->renderer, 0, 0);
+diff --git a/src/runtime/launcher_seam.h b/src/runtime/launcher_seam.h
+index 7e5ad0d..2ae74f9 100644
+--- a/src/runtime/launcher_seam.h
++++ b/src/runtime/launcher_seam.h
+@@ -53,6 +53,7 @@
+ #include "launcher_netplay_seam.h"
+ #endif
+ 
++#include <cctype>
+ #include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -92,6 +93,9 @@ inline void free_launcher_rom(void*, uint8_t* bytes) { std::free(bytes); }
+ // The C verification callback has no context parameter. Set once from the
+ // current title's immutable options before opening this process's launcher.
+ inline bool title_requires_bios = true;
++// Title-approved replacement BIOS ([bios] sha1 in game.toml), accepted in
++// addition to the retail image.
++inline std::string title_bios_sha1;
+ inline int verify_retail_gba_bios(const char* path,
+                                   RecompLauncherCBiosVerify* out) {
+     if (!out) return 0;
+@@ -107,6 +111,14 @@ inline int verify_retail_gba_bios(const char* path,
+     gba::GbaBios bios;
+     std::string error;
+     if (!bios.load_from_file(path, gba::GbaBios::kExpectedSha1, &error)) {
++        std::string title_error;
++        if (!title_bios_sha1.empty() &&
++            bios.load_from_file(path, title_bios_sha1, &title_error)) {
++            out->ok = 1;
++            std::snprintf(out->detail, sizeof(out->detail), "%s",
++                          "Replacement Game Boy Advance BIOS verified (16 KB).");
++            return 1;
++        }
+         std::snprintf(out->detail, sizeof(out->detail), "%s",
+                       error.empty() ? "Invalid Game Boy Advance BIOS."
+                                     : error.c_str());
+@@ -897,7 +909,7 @@ inline int gbarecomp_launcher_preboot(std::vector<std::string>& args,
+         };
+     seed_rom = normalize_cached_path(seed_rom, rom_cfg);
+     seed_bios = normalize_cached_path(seed_bios, bios_cfg);
+-    if ((seed_rom.empty() || seed_bios.empty()) &&
++    if ((seed_rom.empty() || seed_bios.empty() || title_bios_sha1.empty()) &&
+         opts.launcher_game_config && opts.launcher_game_config[0]) {
+         // Packaged builds put game.toml beside the executable. Development
+         // builds commonly keep it one directory above build/.
+@@ -926,6 +938,11 @@ inline int gbarecomp_launcher_preboot(std::vector<std::string>& args,
+             if (seed_bios.empty() && title_requires_bios)
+                 seed_bios = config_relative_path(
+                     toml_path_value(toml, "bios", "path"));
++            if (title_bios_sha1.empty()) {
++                title_bios_sha1 = toml_path_value(toml, "bios", "sha1");
++                for (char& c : title_bios_sha1)
++                    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
++            }
+         }
+     }
+ 

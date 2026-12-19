@@ -1,0 +1,77 @@
+format_version = 11
+id = "gekido.cheats"
+version = "1.0.0"
+name = "Gekido cheats"
+author = "Gekido Collection"
+description = "Unlocks and cheats for the PAL release (addresses verified on SLES-01241)."
+license = "MIT"
+resolver = "declarative"
+
+[[target]]
+game_id = "SLES-01241"
+
+[[feature]]
+id = "secret-characters"
+name = "Unlock secret fighters"
+description = "Makes Gorilla and Kobuchi selectable without finishing Urban Fighters with Travis and Michelle / Tetsuo and Ushi. If you save to the memory card, the unlock is saved too."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "secret-characters"
+id = "gekido.cheats.secret-characters"
+
+[[feature]]
+id = "all-modes"
+name = "Unlock all game modes"
+description = "Opens Shadow Fighter, Team Battle, Survival and Street Gang Battle. If you save to the memory card, the unlock is saved too."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "all-modes"
+id = "gekido.cheats.all-modes"
+
+[[feature]]
+id = "infinite-continues"
+name = "Infinite continues"
+description = "Keeps the continue counter at 3."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "infinite-continues"
+id = "gekido.cheats.infinite-continues"
+
+[[feature]]
+id = "infinite-lives"
+name = "Infinite lives"
+description = "Never drops below 3 lives, for every player in the game."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "infinite-lives"
+id = "gekido.cheats.infinite-lives"
+
+[[feature]]
+id = "infinite-time"
+name = "Infinite time"
+description = "Keeps the stage timer at 99."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "infinite-time"
+id = "gekido.cheats.infinite-time"
+
+[[feature]]
+id = "infinite-energy"
+name = "Infinite energy"
+description = "Refills the energy bar after every hit, for every player in the game."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "infinite-energy"
+id = "gekido.cheats.infinite-energy"

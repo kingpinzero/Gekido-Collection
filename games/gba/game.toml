@@ -1,0 +1,49 @@
+# Gekido Advance: Kintaro's Revenge (Europe, En/Fr/De/Es/It, AGEP).
+
+[game]
+name = "Gekido Advance: Kintaro's Revenge"
+short_name = "gekido_advance"
+
+[program]
+name = "Gekido Advance: Kintaro's Revenge (Europe)"
+id = "AGEP"
+load_address = 0x08000000
+size = 0x00800000
+entry_pc = 0x08000000
+speculative_literal_harvest = false
+# Executable code ends at 0x0801C184; the rest of the cartridge is assets.
+aot_scan_start = 0x08000000
+aot_scan_end = 0x08020000
+static_resume_all = true
+
+[identity]
+sha1 = "ba690c0857ac235a3e3a8342e2aec41c6e48ed94"
+md5 = "cdde24e4b71ac0cb1cf32bab1374f64a"
+
+# Open-source replacement BIOS supplied by the player (dump_gba/gba_bios.bin,
+# copied next to the executable as bios/gba_bios.bin). The BIOS boot must run:
+# the game never programs BG2PA/BG2PD and relies on the 1.0 scale the boot
+# leaves behind (mode-4 title screens). gbarecomp's intro skip does not
+# synthesize them, which shows a single flat colour instead of the picture.
+[bios]
+path = "bios/gba_bios.bin"
+sha1 = "598c0b2c6c5d15bbba218773574c9e7856d141f3"
+skip_intro = false
+
+[rom]
+path = "roms/gekido_advance_eur.gba"
+sha1 = "ba690c0857ac235a3e3a8342e2aec41c6e48ed94"
+
+# No [save]: the game uses passwords, the cartridge has no save memory.
+
+[runtime]
+debug_port = 19891
+window_title = "Gekido Advance"
+
+[video]
+screen = "frontlit"
+view_width = 240
+resize_view = false
+
+[audio]
+shadow = false
