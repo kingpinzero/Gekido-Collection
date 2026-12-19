@@ -1,0 +1,29 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Gekido Advance: Kintaro's Revenge",
+  "system": "GBA",
+  "type": "recomp",
+  "original": {
+    "region": "Europe",
+    "serial": "AGEP",
+    "sha1": "ba690c0857ac235a3e3a8342e2aec41c6e48ed94"
+  },
+  "project": "Gekido Collection",
+  "status": "playable",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "gbarecomp",
+  "approach": "Static recompilation to C, built on the player's PC by the collection setup; runs on the open-source GBA BIOS",
+  "maintainers": [
+    {
+      "name": "kingpinzero",
+      "link": "https://github.com/kingpinzero"
+    }
+  ],
+  "tags": [
+    "beat-em-up",
+    "italian"
+  ],
+  "notes": "Part of the Gekido Collection with Gekido: Urban Fighters. Colour models, HQx and scanline filters, console frame at 4x, collection launcher with history, gallery and jukebox. English and Italian interface."
+}

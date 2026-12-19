@@ -1,0 +1,31 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Gekido: Urban Fighters",
+  "system": "PS1",
+  "type": "recomp",
+  "original": {
+    "region": "Europe",
+    "serial": "SLES-01241",
+    "sha1": "05eb25fdeb2f034704c1f324ebca51068a7b965e"
+  },
+  "project": "Gekido Collection",
+  "status": "playable",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "PSXRecomp",
+  "approach": "Static recompilation to C, built on the player's PC from their own disc by the collection setup",
+  "maintainers": [
+    {
+      "name": "kingpinzero",
+      "link": "https://github.com/kingpinzero"
+    }
+  ],
+  "tags": [
+    "beat-em-up",
+    "co-op",
+    "netplay",
+    "italian"
+  ],
+  "notes": "Part of the Gekido Collection with Gekido Advance. Up to four players, experimental online play, preset language and skip intro, cheats, 90s TV frame, collection launcher with history, gallery and jukebox. English and Italian interface."
+}
