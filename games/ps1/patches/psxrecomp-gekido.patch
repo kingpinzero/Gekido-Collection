@@ -69,7 +69,7 @@ index 5e8998d2..612070c5 100644
  const PlayerSpec* player_setting_at(const char* page,int index) {
      const PlayerSpec* result=nullptr;
 diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
-index 1f6a76a5..e840cc4a 100644
+index 1f6a76a5..909c3cc3 100644
 --- a/runtime/src/main.cpp
 +++ b/runtime/src/main.cpp
 @@ -18298,6 +18298,11 @@ namespace {
@@ -93,6 +93,23 @@ index 1f6a76a5..e840cc4a 100644
      gi.has_vsync = 1;
      gi.mods = player_settings_provider(PSXRecompV4::mod_runtime_launcher_provider());
  #if defined(PSX_HAS_RECOMP_NET) && defined(PSX_HAS_LOBBY_CLIENT)
+@@ -23361,6 +23366,16 @@ session_reboot:
+      * the image scales to fill the larger window with no further distortion. */
+     int game_w = g_video_win_w, game_h = 0;
+     clamp_window_aspect(&game_w, &game_h, g_video_aspect_num, g_video_aspect_den);
++    /* Gekido Collection: a frame (bezel) is drawn in the side margins, so a
++     * windowed start opens 16:9 at the same height, inside the usable area. */
++    if (!g_bezel_path.empty() && g_fullscreen == 0 && game_h > 0) {
++        int wide = game_h * 16 / 9;
++        SDL_Rect ub{};
++        if (SDL_GetDisplayUsableBounds(0, &ub) == 0 && ub.w > 0 && wide > ub.w - 48) {
++            wide = ub.w - 48; game_h = wide * 9 / 16;
++        }
++        if (wide > game_w) game_w = wide;
++    }
+     if (psx_capture_requested()) {
+         int cw = 0, ch = 0;
+         psx_capture_size(&cw, &ch);
 diff --git a/tools/disc_companion.py b/tools/disc_companion.py
 index 6ae8c7dc..624a1fdb 100644
 --- a/tools/disc_companion.py

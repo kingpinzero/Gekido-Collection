@@ -1,5 +1,5 @@
 diff --git a/src/runtime/host_window.cpp b/src/runtime/host_window.cpp
-index c68f7ab..40b0516 100644
+index c68f7ab..73a822e 100644
 --- a/src/runtime/host_window.cpp
 +++ b/src/runtime/host_window.cpp
 @@ -1464,6 +1464,97 @@ void draw_host_chrome(Backend* b, HostOverlay& ov, bool menu_open) {
@@ -100,10 +100,14 @@ index c68f7ab..40b0516 100644
  void render_host_layers(Backend* b) {
  #if defined(GBARECOMP_RUNTIME_UI)
      const bool menu_open = runtime_menu_open(b);
-@@ -1964,6 +2055,12 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
+@@ -1964,6 +2055,16 @@ bool HostWindow::open(int scale, int base_w, int base_h, const char* title,
      // Explicit unattended native-front-end override; owner handoffs omit it.
      if (const char* hidden = std::getenv("GBARECOMP_QA_HIDDEN"); hidden && hidden[0] == '1')
          window_flags = (window_flags & ~SDL_WINDOW_SHOWN) | SDL_WINDOW_HIDDEN;
++    // Gekido Collection: the window can be maximised (title bar); the default
++    // presentation and the console frame both scale to any size.
++    b->freely_resizable_window = true;
++    window_flags |= SDL_WINDOW_RESIZABLE;
 +    if (gekido_bezel_present()) {   // room for the console frame: 16:9, at least 1280x720
 +        int tw = 1280, th = 720;
 +        SDL_Rect ub{};
@@ -113,7 +117,7 @@ index c68f7ab..40b0516 100644
      b->window = SDL_CreateWindow(title ? title : "gbarecomp",
                                   SDL_WINDOWPOS_CENTERED,
                                   SDL_WINDOWPOS_CENTERED,
-@@ -2891,7 +2988,11 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
+@@ -2891,7 +2992,11 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
      const SDL_Rect destination{layout.x, layout.y, layout.width, layout.height};
      SDL_RenderCopy(b->renderer, frame_texture, nullptr, &destination);
  #else
@@ -126,7 +130,7 @@ index c68f7ab..40b0516 100644
          SDL_RenderCopy(b->renderer, frame_texture, nullptr, nullptr);
      } else {
          if (layout.width > 0 && layout.height > 0) {
-@@ -2906,7 +3007,7 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
+@@ -2906,7 +3011,7 @@ void HostWindow::present(const uint8_t* rgb888, unsigned sampled_w, unsigned sam
  #endif
      // Present-time CRT-style bands never alter the guest framebuffer or HD
      // readback. At less than 2x there is no room for a dark half-scanline.
