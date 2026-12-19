@@ -5,11 +5,11 @@
 #define GKC_UI_H
 /* ---------------------------------------------------------------- font */
 typedef struct { SDL_Texture *tex; stbtt_bakedchar ch[224]; float size; int ascent; const unsigned char *ttf; } font_t;
-static font_t fonts[10]; static int nfonts;
+static font_t fonts[40]; static int nfonts;
 static font_t *font(const unsigned char *ttf, float size)
 {
     for (int i = 0; i < nfonts; i++) if (fonts[i].size == size && fonts[i].ttf == ttf) return &fonts[i];
-    if (nfonts == 10) return &fonts[0];
+    if (nfonts == 40) return &fonts[0];
     font_t *f = &fonts[nfonts++];
     unsigned char *bmp = calloc(1, 1024 * 1024);
     stbtt_BakeFontBitmap(ttf, 0, size, bmp, 1024, 1024, 32, 224, f->ch);
