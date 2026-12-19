@@ -38,7 +38,7 @@ if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
 endif()
 
 # Framework mods Gekido does not need. The debug server stays only in
-# developer builds (-DGEKIDO_DEV=ON), where Claude's test tools use it.
+# developer builds (-DGEKIDO_DEV=ON), where the debug tools use it.
 option(GEKIDO_DEV "Developer build: keep the TCP debug server mod" OFF)
 set(GEKIDO_EXCLUDED_MODS
     psx.enhancement.8mb-ram              # no Gekido patch needs expanded RAM
