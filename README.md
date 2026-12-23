@@ -13,6 +13,9 @@ Bring your own copies: no game data or game code is in this repository or in the
 | ![Gekido: Urban Fighters in the TV frame](docs/screens/ps1.jpg) | ![The title screen](docs/screens/ps1_title.jpg) |
 | ![Gekido Advance in the console frame](docs/screens/gba.jpg) | ![History, one of the extras](docs/screens/history.jpg) |
 
+<p align="center"><a href="https://www.paypal.com/donate?business=9AU7V4X7P2UEN&no_recurring=0&currency_code=EUR&item_name=To+support+more+projects+and+development+costs.+Anything+helps%2C+even+a+coffee%21+Thanks+from+the+bottom+of+my+heart%21"><img src="https://www.paypalobjects.com/en_US/IT/i/btn/btn_donateCC_LG.gif" alt="Donate with PayPal"></a><br>
+<i>Enjoying it? Support the development of this and future projects with a donation, even just a coffee ☕ Thank you from the bottom of my heart ❤️</i></p>
+
 ## What it is
 
 Both games are **statically recompiled**: their machine code is translated to C and compiled into a native PC program, no emulator. The PlayStation game is built on [PSXRecomp](https://github.com/mstan/psxrecomp), the Game Boy Advance one on [gbarecomp](https://github.com/mstan/gbarecomp), with the [recomp-ui](https://github.com/mstan/recomp-ui) launcher.
