@@ -82,6 +82,14 @@ Building the setup and the launcher: `make windows` (mingw-w64, SDL2 mingw packa
 - Covers from **libretro-thumbnails**.
 - Fonts: Barlow, Teko, Russo One, Dela Gothic One (SIL Open Font License).
 
+## More projects by the same author
+
+* **[SSF2T DOS Edition Remastered](https://github.com/kingpinzero/SSF2T-DOS-Edition-Remastered)**: the forgotten 1995 PC CD-ROM *Super Street Fighter II Turbo*, native on Windows
+* **[Pray for Death: Dead Again](https://github.com/kingpinzero/DEADAGAIN)**: the 1996 DOS fighting game, statically recompiled for Windows and Linux
+* **[Fightin' Spirit CD32 Remaster](https://github.com/kingpinzero/Fightin-Spirit-Perpetual-Craze)**: Light Shock's Italian cult fighter, native on Windows and Linux
+* **[TOTO: Prism Arts Rally Collection](https://github.com/kingpinzero/TOTO)**: *Rally de Africa* and *Rally de Europe* (PS1), recompiled for Windows
+* **[KZ Release Tracker](https://github.com/kingpinzero/kz-release-tracker)**: a tiny Windows app that follows the latest releases of the projects you care about
+
 ## License
 
 Our code (setup, launcher, project files, patches, art) is under the MIT License. The engines keep their own licenses: PSXRecomp and gbarecomp are under the PolyForm Noncommercial License 1.0.0, recomp-ui under MIT. Gekido and Gekido Advance belong to their owners; this project is not affiliated with them.
