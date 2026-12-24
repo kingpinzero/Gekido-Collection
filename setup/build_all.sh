@@ -6,7 +6,6 @@
 #   GKC_PS1_CUE      .cue del disco PS1 verificato (vuoto = salta il PS1)
 #   GKC_GBA_ROM      ROM GBA verificata          (vuoto = salta il GBA)
 #   GKC_GBA_BIOS     BIOS GBA verificato
-#   GKC_COVERS       1 = scarica le copertine
 #   GKC_COVERS_DIR   cartella con le immagini dell'utente (facoltativa)
 #   GKC_CLEAN        1 = elimina i file intermedi alla fine
 # Protocollo verso il setup: "@@STEP k n testo_it|text_en", "@@FAIL motivo_it|reason_en".
@@ -25,7 +24,7 @@ exec > >(tee -a "$LOG") 2>&1
 # allo script per le prove), alla versione di questo setup; i motori sono suoi
 # sottomoduli, fissati alla versione provata.
 REPO="${GKC_REPO:-https://github.com/kingpinzero/Gekido-Collection.git}"
-REF="${GKC_REF:-v1.0.1}"   # this setup = this tag of the repository
+REF="${GKC_REF:-v1.0.2}"   # this setup = this tag of the repository
 
 case "$(uname -s)" in MINGW*|MSYS*) WIN=1 ;; *) WIN=0 ;; esac
 [ "$WIN" = 1 ] && export PATH="/mingw64/bin:$PATH"
@@ -221,20 +220,8 @@ mkdir -p "$A_PS1" "$A_GBA"
 # On Windows the MinGW curl looks for its CA bundle through a Windows path and
 # fails when the install folder has a space; the MSYS curl (/usr/bin) does not.
 CURL=curl; [ "$WIN" = 1 ] && [ -x /usr/bin/curl ] && CURL=/usr/bin/curl
-get() { # url file
-    [ -s "$2" ] && return 0
-    "$CURL" -L --fail --silent --show-error --retry 2 -o "$2.part" "$1" && mv -f "$2.part" "$2" || { rm -f "$2.part"; echo "copertina non scaricata: $1"; }
-}
-if [ "${GKC_COVERS:-0}" = 1 ]; then
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Gekido%20-%20Urban%20Fighters%20(Europe)%20(En,Fr,De,Es,It).png" "$A_PS1/front_libretro.png"
-    # (the xlenore 3D case was the American one: not in a PAL collection)
-    rm -f "$A_PS1/disc_case_3d.png"
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Titles/Gekido%20-%20Urban%20Fighters%20(Europe)%20(En,Fr,De,Es,It).png" "$A_PS1/title_libretro.png"
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Snaps/Gekido%20-%20Urban%20Fighters%20(Europe)%20(En,Fr,De,Es,It).png" "$A_PS1/snap_libretro.png"
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Gekido%20Advance%20-%20Kintaro's%20Revenge%20(Europe)%20(En,Fr,De,Es,It).png" "$A_GBA/front_libretro.png"
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Titles/Gekido%20Advance%20-%20Kintaro's%20Revenge%20(Europe)%20(En,Fr,De,Es,It).png" "$A_GBA/title_libretro.png"
-    get "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Snaps/Gekido%20Advance%20-%20Kintaro's%20Revenge%20(Europe)%20(En,Fr,De,Es,It).png" "$A_GBA/snap_libretro.png"
-fi
+# Copertine e immagini: solo quelle dell'utente (foto o scansioni delle sue
+# copie). Nessuna immagine ufficiale viene scaricata.
 if [ -n "${GKC_COVERS_DIR:-}" ] && [ -d "$GKC_COVERS_DIR" ]; then
     # sottocartelle ps1/ e gba/, oppure nomi con "gba"/"advance" per il GBA
     find "$GKC_COVERS_DIR" -maxdepth 2 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) | while IFS= read -r f; do

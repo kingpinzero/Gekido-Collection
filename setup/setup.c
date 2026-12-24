@@ -58,7 +58,7 @@ static const char *T[][2] = {
     { "Cambia...", "Change..." },
     { "crea o scegli la cartella dove installare la collection", "create or pick the folder to install the collection in" },
     { "Copertine (facoltativo)", "Covers (optional)" },
-    { "Scarica le copertine durante l'installazione (libretro, xlenore)", "Download the covers during installation (libretro, xlenore)" },
+    { "Le tue immagini: foto o scansioni delle tue copie (copertina, retro, disco).", "Your pictures: photos or scans of your copies (cover, back, disc)." },
     { "Le mie immagini...", "My pictures..." },
     { "Dove installare", "Where to install" },
     { "Collegamento sul desktop", "Desktop shortcut" },
@@ -266,7 +266,7 @@ static void drop(const char *p)
 
 /* ---------------------------------------------------------------- stato */
 static char dest[1200], here[1200], covers_dir[1200];
-static int shortcut = 1, covers = 1, clean = 0;
+static int shortcut = 1, covers = 0, clean = 0;   /* covers: nothing is downloaded, only the player's pictures */
 enum { ST_EDIT, ST_RUN, ST_DONE, ST_FAIL };
 static int state = ST_EDIT, show_log;
 static float progress; static int step_k, step_n; static char step_text[300], fail_msg[700];
@@ -657,7 +657,7 @@ static int draw(void)
     else if (gba.ok) text_fit(small, x0 + 2, 471, fw, "Senza BIOS, Gekido Advance non viene installato.", SILVER);
 
     header(x0, 506, "2", "Copertine (facoltativo)");
-    checkbox(x0, 546, "Scarica le copertine durante l'installazione (libretro, xlenore)", &covers, edit);
+    text_fit(body, x0 + 2, 548, fw - 200, "Le tue immagini: foto o scansioni delle tue copie (copertina, retro, disco).", SILVER);
     if (button(x0 + fw - 180, 542, 180, 32, "Le mie immagini...", edit, 0)) { if (covers_dir[0]) covers_dir[0] = 0; else pick(covers_dir, sizeof covers_dir, K_DIR, "Le mie immagini..."); }
     if (covers_dir[0]) text_fit(small, x0 + 2, 580, fw, covers_dir, OKC); else text_fit(small, x0 + 2, 580, fw, "Le immagini nella cartella scelta vanno in artwork (nomi con front, back, disc).", GREY);
 

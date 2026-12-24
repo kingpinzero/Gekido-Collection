@@ -24,7 +24,7 @@ La traduzione avviene **sul tuo PC, dal tuo disco e dal dump della tua cartuccia
 
 ## Cosa c'è
 
-- **Un launcher per la collection** nello stile del logo originale: i due giochi, copertina, stato, ultima partita, mod attive; tastiera, mouse o pad.
+- **Un launcher per la collection** nello stile del logo originale: i due giochi, la tua immagine di copertina, stato, ultima partita, mod attive; tastiera, mouse o pad.
 - **Gekido: Urban Fighters** (PAL, multilingua, SLES-01241)
   - fino a quattro giocatori sullo stesso PC e **gioco online (sperimentale)**: ospita una partita o unisciti, in LAN o via internet;
   - lingua preimpostata e salto dell'introduzione;
@@ -36,7 +36,7 @@ La traduzione avviene **sul tuo PC, dal tuo disco e dal dump della tua cartuccia
   - funziona con il BIOS GBA open source di Normmatt, che il setup può scaricare per te.
 - **Omake**, come gli extra dei porting PlayStation giapponesi anni '90:
   - **Storia**: NAPS team, i due giochi, i Gekido mai usciti, i segreti per sbloccare tutto;
-  - **Galleria**: copertine, schermate del titolo e immagini di gioco, più le tue;
+  - **Galleria**: le tue immagini delle tue copie (copertina, retro, disco), scelte nel setup;
   - **Jukebox**: le tracce audio CD del tuo disco.
 - Interfaccia in **italiano e inglese**.
 
@@ -53,7 +53,7 @@ La traduzione avviene **sul tuo PC, dal tuo disco e dal dump della tua cartuccia
 
 Per aggiornare o riparare usa **Aggiorna / ripara** nel launcher. Per disinstallare, cancella la cartella.
 
-Il setup verifica i tuoi file con dump noti (Redump per il disco). Le copertine si scaricano da [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails), facoltative.
+Il setup verifica i tuoi file con dump noti (Redump per il disco). Le copertine sono facoltative e solo tue: foto o scansioni delle tue copie, da una cartella che scegli nel setup. Non viene scaricato altro.
 
 ## Gioco online
 
@@ -79,7 +79,6 @@ Per compilare setup e launcher: `make windows` (mingw-w64, pacchetto SDL2 mingw)
 - **NAPS team** (Fabio Capone, Domenico Barba) per Gekido e Gekido Advance.
 - **PSXRecomp**, **gbarecomp** e **recomp-ui** di Matthew Stanley e collaboratori ([mstan](https://github.com/mstan), [RetroPortingToolKit](https://github.com/RetroPortingToolKit)).
 - Il BIOS GBA open source di **Normmatt**, distribuito da [gdkGBA](https://github.com/jakibaki/gdkGBA).
-- Copertine da **libretro-thumbnails**.
 - Font: Barlow, Teko, Russo One, Dela Gothic One (SIL Open Font License).
 
 ## Altri progetti dello stesso autore

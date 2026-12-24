@@ -24,7 +24,7 @@ The translation is made **on your PC, from your own disc and cartridge dump**: t
 
 ## Features
 
-- **One collection launcher** in the style of the original logo: both games, cover, status, last played, active mods; keyboard, mouse or pad.
+- **One collection launcher** in the style of the original logo: both games, your own cover picture, status, last played, active mods; keyboard, mouse or pad.
 - **Gekido: Urban Fighters** (PAL, multi-language, SLES-01241)
   - up to four players on one PC, and **online play (experimental)**: host a match or join one, over LAN or the internet;
   - preset language and skip intro;
@@ -36,7 +36,7 @@ The translation is made **on your PC, from your own disc and cartridge dump**: t
   - runs on the open-source GBA BIOS by Normmatt, which the setup can download for you.
 - **Omake**, like the extras of the 90s Japanese PlayStation ports:
   - **History**: NAPS team, the two games, the Gekido that never came out, the unlock secrets;
-  - **Gallery**: covers, title screens and in-game pictures, plus your own;
+  - **Gallery**: your own pictures of your copies (cover, back, disc), picked in the setup;
   - **Jukebox**: the CD audio tracks of your disc.
 - **English and Italian** interface.
 
@@ -53,7 +53,7 @@ The translation is made **on your PC, from your own disc and cartridge dump**: t
 
 To update or repair, use **Update / repair** in the launcher. To uninstall, delete the folder.
 
-The setup checks your files against known good dumps (Redump for the disc). Covers are downloaded from [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails), optional.
+The setup checks your files against known good dumps (Redump for the disc). Covers are optional and only your own: photos or scans of your copies, from a folder you pick in the setup. Nothing else is downloaded.
 
 ## Online play
 
@@ -79,7 +79,6 @@ Building the setup and the launcher: `make windows` (mingw-w64, SDL2 mingw packa
 - **NAPS team** (Fabio Capone, Domenico Barba) for Gekido and Gekido Advance.
 - **PSXRecomp**, **gbarecomp** and **recomp-ui** by Matthew Stanley and contributors ([mstan](https://github.com/mstan), [RetroPortingToolKit](https://github.com/RetroPortingToolKit)).
 - The open-source GBA BIOS by **Normmatt**, as distributed by [gdkGBA](https://github.com/jakibaki/gdkGBA).
-- Covers from **libretro-thumbnails**.
 - Fonts: Barlow, Teko, Russo One, Dela Gothic One (SIL Open Font License).
 
 ## More projects by the same author

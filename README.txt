@@ -1,4 +1,4 @@
-GEKIDO COLLECTION 1.0.1 - Setup
+GEKIDO COLLECTION 1.0.2 - Setup
 ===============================
 1. Run GekidoCollection-Setup.exe
 2. Pick your Gekido: Urban Fighters .cue (PAL, SLES-01241, 7 tracks), the

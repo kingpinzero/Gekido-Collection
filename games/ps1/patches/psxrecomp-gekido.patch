@@ -69,22 +69,10 @@ index 5e8998d2..612070c5 100644
  const PlayerSpec* player_setting_at(const char* page,int index) {
      const PlayerSpec* result=nullptr;
 diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
-index 1f6a76a5..909c3cc3 100644
+index 1f6a76a5..38a035c2 100644
 --- a/runtime/src/main.cpp
 +++ b/runtime/src/main.cpp
-@@ -18298,6 +18298,11 @@ namespace {
-         regional_artwork = PSXRecompV4::regional::root.empty()
-             ? std::string() : psx_path::utf8(PSXRecompV4::regional::root / "artwork");
-         gi->artwork_root = regional_artwork.empty() ? nullptr : regional_artwork.c_str();
-+        /* Fetch cover: PS1 covers by disc serial from xlenore/psx-covers (the
-+         * set DuckStation's cover downloader uses). Only on the player's click;
-+         * saved to the launcher's own cover file, never redistributed. */
-+        gi->cover_url_template =
-+            "https://raw.githubusercontent.com/xlenore/psx-covers/main/covers/default/{serial}.jpg";
-         gi->disc_selection_locked = PSXRecompV4::regional::disc_selection_locked ? 1 : 0;
-         gi->dashboard_quick_controls = g_launcher_quick_controls ? 1 : 0;
- #endif
-@@ -18776,7 +18781,7 @@ void mh_launcher_game_info(RecompLauncherCGameInfo* out) {
+@@ -18776,7 +18776,7 @@ void mh_launcher_game_info(RecompLauncherCGameInfo* out) {
      gi.num_discs = g_ovl_disc_path.empty() ? 0 : 1;
      gi.renderer_labels = kOvlRenderers;
      gi.num_renderers = g_launcher_vulkan_available ? 3 : 2;
@@ -93,7 +81,7 @@ index 1f6a76a5..909c3cc3 100644
      gi.has_vsync = 1;
      gi.mods = player_settings_provider(PSXRecompV4::mod_runtime_launcher_provider());
  #if defined(PSX_HAS_RECOMP_NET) && defined(PSX_HAS_LOBBY_CLIENT)
-@@ -23361,6 +23366,16 @@ session_reboot:
+@@ -23361,6 +23361,16 @@ session_reboot:
       * the image scales to fill the larger window with no further distortion. */
      int game_w = g_video_win_w, game_h = 0;
      clamp_window_aspect(&game_w, &game_h, g_video_aspect_num, g_video_aspect_den);

@@ -36,7 +36,7 @@ extern const unsigned int art_logo_size, art_icon_size;
 
 static SDL_Window *win; static SDL_Renderer *ren;
 static const int W = 1280, H = 720;
-#define VERSION "1.0.1"
+#define VERSION "1.0.2"
 
 /* ---------------------------------------------------------------- lingua */
 static int ui_lang; /* 0 italiano, 1 english */
@@ -495,10 +495,18 @@ enum { M_NONE, M_ONLINE, M_QUIT, M_INFO };
 static int modal, modal_action, modal_game;
 static char info_msg[300];
 
+static SDL_Texture *icon_tex;
 static void draw_cover(game_t *g, int x, int y, int w, int h)
 {
     fill(x, y, w, h, (SDL_Color){ 8, 8, 10, 255 });
-    if (!g->cover) { font_t *f = font(font_title, 60); text(f, x + (w - text_w(f, "激")) / 2, y + h / 2 - 34, "?", GREY); return; }
+    if (!g->cover) {   /* no picture of the player's: our mark, the platform and a hint */
+        frame(x, y, w, h, (SDL_Color){ 50, 50, 58, 255 }, 1);
+        if (icon_tex) { SDL_SetTextureAlphaMod(icon_tex, 150); SDL_Rect r = { x + (w - 110) / 2, y + 44, 110, 110 }; SDL_RenderCopy(ren, icon_tex, NULL, &r); SDL_SetTextureAlphaMod(icon_tex, 255); }
+        font_t *pf = font(font_title, 22), *hf = font(font_body, 14);
+        text(pf, x + (w - (int)text_w(pf, g->platform)) / 2, y + 168, g->platform, SILVER);
+        text_wrap(hf, x + 18, y + 202, w - 36, "Aggiungi le tue immagini con il setup.|Add your own pictures with the setup.", GREY, 18);
+        return;
+    }
     float s = fminf((float)w / g->cw, (float)h / g->ch); int dw = (int)(g->cw * s), dh = (int)(g->ch * s);
     SDL_Rect r = { x + (w - dw) / 2, y + (h - dh) / 2, dw, dh }; SDL_RenderCopy(ren, g->cover, NULL, &r);
 }
@@ -647,7 +655,10 @@ int main(int argc, char **argv)
       if (px) { logo_tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h); SDL_UpdateTexture(logo_tex, NULL, px, w * 4);
                 SDL_SetTextureBlendMode(logo_tex, SDL_BLENDMODE_BLEND); SDL_SetTextureScaleMode(logo_tex, SDL_ScaleModeBest); logo_w = w; logo_h = h; stbi_image_free(px); }
       px = stbi_load_from_memory(art_icon, (int)art_icon_size, &w, &h, &n, 4);
-      if (px) { SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(px, w, h, 32, w * 4, SDL_PIXELFORMAT_RGBA32); if (sf) { SDL_SetWindowIcon(win, sf); SDL_FreeSurface(sf); } stbi_image_free(px); } }
+      if (px) { SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(px, w, h, 32, w * 4, SDL_PIXELFORMAT_RGBA32); if (sf) { SDL_SetWindowIcon(win, sf); SDL_FreeSurface(sf); }
+                icon_tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h);
+                if (icon_tex) { SDL_UpdateTexture(icon_tex, NULL, px, w * 4); SDL_SetTextureBlendMode(icon_tex, SDL_BLENDMODE_BLEND); SDL_SetTextureScaleMode(icon_tex, SDL_ScaleModeBest); }
+                stbi_image_free(px); } }
     repair_install();
     for (int i = 0; i < 2; i++) refresh_game(&games[i]);
     focus_id = games[0].installed ? 0 : games[1].installed ? 10 : 203;

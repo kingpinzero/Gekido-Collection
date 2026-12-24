@@ -118,11 +118,11 @@ static void scan_gallery(void)
             snprintf(p->path, sizeof p->path, "%s" SEP "%s", dir, names[i]);
             char nm[260]; snprintf(nm, sizeof nm, "%s", names[i]); char *dot = strrchr(nm, '.'); if (dot) *dot = 0;
             for (char *c = nm; *c; c++) if (*c == '_' || *c == '-') *c = ' ';
-            /* the setup's own names read as words; the user's keep theirs */
+            /* front, back, disc... read as words; any other name stays as it is */
             const char *kind = contains_ci(nm, "front") ? "Copertina|Cover" : contains_ci(nm, "back") ? "Retro|Back" :
                                contains_ci(nm, "title") ? "Schermata del titolo|Title screen" : contains_ci(nm, "snap") ? "In gioco|In game" :
                                contains_ci(nm, "disc") ? "Disco|Disc" : NULL;
-            if (kind && contains_ci(nm, "libretro")) { const char *bar = strchr(kind, '|');
+            if (kind) { const char *bar = strchr(kind, '|');
                 snprintf(p->label, sizeof p->label, "%s - %.*s|%s - %s", dirs[d][1], (int)(bar - kind), kind, dirs[d][1], bar + 1); }
             else snprintf(p->label, sizeof p->label, "%s - %s", dirs[d][1], nm);
         }
