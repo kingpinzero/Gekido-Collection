@@ -46,9 +46,10 @@ The translation is made **on your PC, from your own disc and cartridge dump**: t
 2. Run **GekidoCollection-Setup.exe** and pick:
    - the `.cue` of your *Gekido: Urban Fighters* disc (BIN/CUE, the European PAL release SLES-01241, 7 tracks);
    - your *Gekido Advance: Kintaro's Revenge* ROM (European release);
-   - a GBA BIOS: the open-source one (**Download** button) or your original one.
+   - a GBA BIOS: the open-source one (**Download** button) or your original one;
+   - optionally, a folder with your own pictures of your copies (photos or scans of cover, back and disc), for the launcher and the gallery.
    You can install just one of the two games and add the other later.
-3. Choose where to install and press **INSTALL**. The first time the setup downloads a portable MSYS2 with the build tools and recompiles the games: about 3 GB and 30-60 minutes, depending on the PC. Nothing is installed outside the folder you choose.
+3. Create or pick the folder to install in (the collection goes right inside it, and you can rename or move it later) and press **INSTALL**. The first time the setup downloads a portable MSYS2 with the build tools and recompiles the games: about 3 GB and 30-60 minutes, depending on the PC. Nothing is installed outside the folder you choose.
 4. Start the **Gekido Collection** from the desktop shortcut.
 
 To update or repair, use **Update / repair** in the launcher. To uninstall, delete the folder.
