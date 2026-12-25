@@ -89,6 +89,7 @@ Per compilare setup e launcher: `make windows` (mingw-w64, pacchetto SDL2 mingw)
 * **[Fightin' Spirit CD32 Remaster](https://github.com/kingpinzero/Fightin-Spirit-Perpetual-Craze)**: il picchiaduro italiano di culto di Light Shock, nativo su Windows e Linux
 * **[TOTO: Prism Arts Rally Collection](https://github.com/kingpinzero/TOTO)**: *Rally de Africa* e *Rally de Europe* (PS1), ricompilati per Windows
 * **[KZ Release Tracker](https://github.com/kingpinzero/kz-release-tracker)**: una piccola app per Windows che segue le ultime release dei progetti che ti interessano
+* **[Dogana](https://github.com/kingpinzero/Dogana)**: una piccola app per Windows che controlla un file scaricato prima di aprirlo, con VirusTotal e i cataloghi No-Intro e Redump
 
 ## Licenza
 
